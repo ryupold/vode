@@ -159,7 +159,7 @@ export declare function context<S extends object, SS = S>(state: S | Omit<S, "pa
 export declare function context<S extends object, SS>(state: S | Omit<S, "patch" | typeof $STATS>, producePath: (ctx: ProxyState<AsPatchable<S>>) => ProxyState<SS>): ProxyStateContext<AsPatchable<S>, SS>;
 
 /** type safe way to create a patch. useful for type inference and autocompletion. */
-export declare function createPatch<S = PatchableState>(p: DeepPartial<S> | Effect<S> | IgnoredPatch): typeof p;
+export declare function createPatch<S = PatchableState>(p: Effect<S>): Patch<S>;
 
 /**
  * create a patchable state object for a vode-app.
@@ -208,7 +208,10 @@ export declare type DomElement = HTMLElement | SVGSVGElement | MathMLElement;
 
 export declare const DT: Tag;
 
-export declare type Effect<S> = (() => Patch<S>) | EventFunction<S> | Generator<Patch<S>> | AsyncGenerator<Patch<S>>;
+/** a render object or something that evaluates eventually to one */
+export declare type Effect<S> = IgnoredPatch | RenderPatch<S> | EffectFunction<S>;
+
+export declare type EffectFunction<S> = (() => Patch<S>) | EventFunction<S> | Generator<Patch<S>> | AsyncGenerator<Patch<S>>;
 
 export declare type ElementNode<S = PatchableState> = HTMLElement & SVGSVGElement & MathMLElement & Record<string, PropertyValue<S>>;
 
@@ -556,7 +559,8 @@ export declare const OUTPUT: Tag;
 
 export declare const P: Tag;
 
-export declare type Patch<S> = IgnoredPatch | RenderPatch<S> | Promise<Patch<S>> | Effect<S>;
+/** a potentioal state change */
+export declare type Patch<S> = Effect<S> | Promise<Effect<S>>;
 
 export declare interface Patchable<S = object> {
     patch: Dispatch<S>;
@@ -580,7 +584,7 @@ export declare const PRE: Tag;
 
 export declare const PROGRESS: Tag;
 
-export declare type PropertyValue<S = PatchableState> = string | boolean | null | undefined | void | StyleProp | ClassProp | Patch<S>;
+export declare type PropertyValue<S = PatchableState> = string | boolean | null | undefined | void | StyleProp | ClassProp | EventProp<S>;
 
 export declare interface Props<S = PatchableState> extends Partial<Omit<HTMLElement, keyof (DocumentFragment & ElementCSSInlineStyle & GlobalEventHandlers)> & {
     [K in keyof EventsMap]: EventProp<S, EventsMap[K]>;

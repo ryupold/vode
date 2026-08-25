@@ -32,26 +32,31 @@ export const $STATS = Symbol("stats");
 const $UNMOUNT_COUNT = Symbol("unmount count");
 const $MEMO = Symbol("memo");
 
-export type Patch<S> =
+/** a potentioal state change */
+export type Patch<S> = Effect<S> | Promise<Effect<S>>;
+
+/** a render object or something that evaluates eventually to one */
+export type Effect<S> =
     | IgnoredPatch // ignored
     | RenderPatch<S> // updates state, causes render
-    | Promise<Patch<S>>
-    | Effect<S>; // is executed, awaited, results in patches
+    | EffectFunction<S>; // is executed, awaited, results in patches
 
 export type IgnoredPatch = undefined | null | number | boolean | bigint | string | symbol | void;
+
 export type RenderPatch<S> = {} | DeepPartial<S>;
 
 export type DeepPartial<S> = {
     [P in keyof S]?: S[P] extends Array<infer I> ? Array<DeepPartial<I>> : DeepPartial<S[P]>;
 };
 
-export type Effect<S> =
+export type EffectFunction<S> =
     (() => Patch<S>) | EventFunction<S> | Generator<Patch<S>> | AsyncGenerator<Patch<S>>;
 
 export type EventFunction<S = PatchableState, E extends Event = Event> = (
     state: S,
     evt: E,
 ) => Patch<S>;
+
 export type EventProp<S = PatchableState, E extends Event = Event> = EventFunction<S, E> | Patch<S>;
 
 export interface Props<S = PatchableState> extends Partial<
@@ -108,7 +113,7 @@ type EventsMapBase = { [K in keyof HTMLElementEventMap as `on${K}`]: HTMLElement
 export interface EventsMap extends EventsMapBase { }
 
 export type PropertyValue<S = PatchableState> =
-    string | boolean | null | undefined | void | StyleProp | ClassProp | Patch<S>;
+    string | boolean | null | undefined | void | StyleProp | ClassProp | EventProp<S>;
 
 export type Dispatch<S> = (action: Patch<S>, animated?: boolean) => void | Promise<void>;
 export interface Patchable<S = object> {
@@ -601,9 +606,7 @@ export function createState<S extends object>(state: S | Omit<S, "patch" | typeo
 }
 
 /** type safe way to create a patch. useful for type inference and autocompletion. */
-export function createPatch<S = PatchableState>(
-    p: DeepPartial<S> | Effect<S> | IgnoredPatch,
-): typeof p {
+export function createPatch<S = PatchableState>(p: Effect<S>): Patch<S> {
     return p;
 }
 

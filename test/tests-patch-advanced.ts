@@ -1,5 +1,5 @@
 import { delay, eventually, expect, setHidden } from "./helper";
-import { app, ContainerNode, createState, DIV, $VODE } from "../index";
+import { app, ContainerNode, createState, DIV, Patch, $VODE } from "../index";
 
 function setup() {
     const root = document.createElement("div");
@@ -148,7 +148,7 @@ export default {
             .toFailAsync("promise (1) error expected");
         expect(err.message).toEqual("promise error");
 
-        err = await expect(() => state.patch(async () => {
+        err = await expect(() => state.patch(async (): Promise<Patch<typeof state>> => {
             await delay(1);
             throw new Error("promise error")
         })).toFailAsync("promise (2) error expected");
