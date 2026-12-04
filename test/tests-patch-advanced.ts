@@ -188,6 +188,9 @@ export default {
     },
 
     "patch(): animated patch while document is hidden": async () => {
+        //skip if browser doesn't support view transitions
+        if(typeof document?.startViewTransition !== "function") return;
+        
         const container = setup();
         const state = createState({ x: 0 });
         app(container, state, (s) => [DIV, String(s.x)]);
@@ -206,7 +209,11 @@ export default {
     },
 
     "patch(): app() dispatch forwards the animate flag": async () => {
+        //skip if browser doesn't support view transitions
+        if(typeof document?.startViewTransition !== "function") return;
+
         const container = setup();
+
         const state = createState({ x: 0 });
         const dispatch = app(container, state, (s) => [DIV, String(s.x)]);
 
@@ -231,6 +238,9 @@ export default {
     },
 
     "patch(): patch animated while hidden renders once visible again": async () => {
+        //skip if browser doesn't support view transitions
+        if(typeof document?.startViewTransition !== "function") return;
+
         const container = setup();
         const state = createState({ x: 0 });
         app(container, state, (s) => [DIV, String(s.x)]);
