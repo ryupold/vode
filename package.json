@@ -63,14 +63,14 @@
         "build-tests": "esbuild test/index.ts --bundle --format=esm --outfile=dist/vode.tests.mjs"
     },
     "devDependencies": {
-        "@babel/cli": "8.0.1",
-        "@babel/core": "8.0.1",
-        "@babel/preset-env": "8.0.2",
-        "@microsoft/api-extractor": "7.58.12",
-        "esbuild": "0.28.1",
+        "@babel/cli": "8.1.5",
+        "@babel/core": "8.1.5",
+        "@babel/preset-env": "8.1.5",
+        "@microsoft/api-extractor": "7.60.2",
+        "esbuild": "0.28.2",
         "typescript": "7.0.2"
     },
     "allowScripts": {
-        "esbuild@0.28.1": true
+        "esbuild": true
     }
 }
